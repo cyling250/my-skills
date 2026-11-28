@@ -1,18 +1,9 @@
-# Python 运行缓存
-__pycache__/
-*.pyc
-*.pyo
-.venv/
-venv/
+# ~/.zcode 个性化资产仓库 —— 默认全忽略，白名单放行
+# 任何新增顶层目录/文件默认不会进仓库（cli/、backup/、workspace/ 等运行时数据被挡住）
+/*
 
-# Node
-node_modules/
-
-# 系统文件
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# 编辑器
-.vscode/
-.idea/
+# 个性化资产白名单
+!.gitignore
+!/AGENTS.md
+!/skills/
+!/commands/
