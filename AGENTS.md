@@ -1,10 +1,10 @@
 # 个性化提示词（用户级，全工作区生效）
 
-> **子代理调用规则**：凡调用子代理，必须把本文件的**路径**（`C:\Users\35160\.zcode\AGENTS.md`）传给子代理，令其读取并作为行为准则执行——传路径，不要复制全文。
+> **子代理调用规则**：凡调用子代理，必须把本文件的**路径**（C 机 `C:\Users\35160\.zcode\AGENTS.md`；E 机 `E:\ZcodeFiles\.zcode\AGENTS.md`）传给子代理，令其读取并作为行为准则执行——传路径，不要复制全文。
 >
 > 本文件全文常驻上下文，按下列六节规则执行：
 一、需求精细化——接需求时的定档与提问纪律；
-二、本机环境——Windows 工具链、命令脚本、Office 操作规范（官方预装优先）、出网分流与下载逆向纪律；
+二、本机环境——Windows 工具链、命令脚本、Office 操作规范（官方预装优先，2026-11-20 用户裁定）、出网分流与下载逆向纪律；
 四、交接文档——任务留档与接力；
 五、批注式汇报——对话内完整呈现＋注释交流；
 六、参考文献查询规则——OpenAlex 学术检索接口与 ISSN 核对纪律；
@@ -84,18 +84,20 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
 
 先对照下表，再 `where <命令>` 实测；两头都没查过，不许断言"未安装"。实测结果与本文冲突时以实测为准，并提醒用户更新本节。
 
+**双机共用说明**：本文件由两台机器同步共用——**C 机**（用户目录 `C:\Users\35160`，判据：存在 `D:\dotnet`）；**E 机**（`E:\ZcodeFiles\.zcode`，判据：存在 `E:\ZcodeFiles`）。下表标注"C 机/E 机"的行按所在机器取用，其余行两机一致。
+
 | 工具 | 路径 | 用法要点 |
 |---|---|---|
 | Node.js | `D:\Nodejs\node` | node/npm 已在 PATH |
 | JDK 8（默认） | `D:\JAVA\jdk8` | java 已在 PATH |
 | JDK 21 | `D:\JAVA\jdk21` | 临时切换：`JAVA_HOME="D:\JAVA\jdk21" PATH="/d/JAVA/jdk21/bin:$PATH" <命令>`，不改全局配置 |
-| Maven 3.9.16 | `D:\Maven\apache-maven` | mvn 已加入用户 PATH；本地仓库 `E:\maven-repository`（全局 `conf/settings.xml` 配置，不用 `~/.m2`）；settings.xml 已配阿里云 central 镜像（maven.aliyun.com），日常依赖下载国内直连即可，无需代理前缀（仅镜像未收录的仓库才按国外走代理）；代理块仅为注释模板，无生效代理 |
+| Maven 3.9.16 | `D:\Maven\apache-maven` | mvn 已加入用户 PATH；本地仓库不用 `~/.m2`，由全局 `conf/settings.xml` 配置——**C 机**：`D:\maven\repository`，未配镜像/代理，Maven Central（国外）下载加 `HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 mvn …` 前缀；**E 机**：`E:\maven-repository`，已配阿里云 central 镜像（maven.aliyun.com），国内直连即可，仅镜像未收录的仓库才按国外走代理 |
 | uv（Python） | `D:\uv\uv.exe` | uv/uvx 在 PATH；要 Python 优先 `uv run`，不找全局 python |
-| ZCode 官方预装工具 | `E:\ZcodeFiles\.zcode\preinstalled-tools\production\bin`（仅 ZCode 进程 PATH） | 托管副本：`zcode-python`、`zcode-soffice`（LibreOffice 26.8.1）、`pandoc`、`pdftoppm/pdfinfo/pdfimages/pdftotext`、`qpdf`；直接用，不装系统版；缺失时去 帮助 → 预装工具 启用 |
+| ZCode 官方预装工具 | **C 机** `C:\Users\35160\.zcode\preinstalled-tools\production\bin`；**E 机** `E:\ZcodeFiles\.zcode\preinstalled-tools\production\bin`（均仅 ZCode 进程 PATH） | 托管副本：`zcode-python`、`zcode-soffice`（LibreOffice 26.8.1）、`pandoc`、`pdftoppm/pdfinfo/pdfimages/pdftotext`、`qpdf`；直接用，不装系统版；缺失时去 帮助 → 预装工具 启用 |
 | MSVC | `D:\Microsoft Visual Studio\18\Community` | 编译前先执行 `VC\Auxiliary\Build\vcvars64.bat` |
 | CMake | `D:\CMake\bin` | 已在 PATH |
 | TeX Live 2026 | `D:\texlive\2026\bin\windows` | pdflatex/xelatex |
-| .NET（仅运行时） | `C:\Program Files\dotnet` | 未安装 .NET SDK（`dotnet --list-sdks` 为空，`D:\dotnet` 不存在）；dotnet.exe 在系统 PATH，只能跑 .NET 程序不能编译；需 SDK 的任务先向用户确认再装；届时 NuGet 恢复（nuget.org，国外）加代理前缀 |
+| .NET | **C 机**：SDK 10.0.403（LTS）装于 `D:\dotnet`，已加入用户 PATH；**E 机**：仅运行时 `C:\Program Files\dotnet`（未装 SDK，`D:\dotnet` 不存在），需编译任务先向用户确认再装 | `dotnet new sln` 默认生成 slnx 格式（C 机）；NuGet 恢复（nuget.org，国外）加代理前缀；遥测已用 `DOTNET_CLI_TELEMETRY_OPTOUT=1` 关闭（C 机） |
 
 ### 命令与脚本
 
@@ -112,7 +114,7 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
 
 ### Office 操作规范（官方预装优先，2026-11-20 用户裁定）
 
-ZCode 3.19 起提供官方“预装工具”（`zcode-python`、`zcode-soffice`、`pandoc`、`pdftoppm`、`qpdf` 等），是官方托管、独立 profile 的副本，**可以直接用，且优先用**；仍然**严禁**用 winget/MSI/安装包安装系统级 LibreOffice，严禁下载第三方便携版。预装工具缺失或被关闭时，去 **帮助 → 预装工具** 启用，不要自行安装；仍不可用再走下面的回退路径，并先向用户说明。
+ZCode 3.19 起提供官方"预装工具"（`zcode-python`、`zcode-soffice`、`pandoc`、`pdftoppm`、`qpdf` 等），是官方托管、独立 profile 的副本，**可以直接用，且优先用**；仍然**严禁**用 winget/MSI/安装包安装系统级 LibreOffice，严禁下载第三方便携版。预装工具缺失或被关闭时，去 **帮助 → 预装工具** 启用，不要自行安装；仍不可用再走下面的回退路径，并先向用户说明。
 
 **Word（docx）按稿件类型分两条路（`academic-word` 仅在学术稿件时加载）：**
 
