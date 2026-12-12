@@ -2,14 +2,19 @@
 """
 科研绘图规范样式模块(scientific-plotting 技能配套脚本)
 
-用途:为数据图/展示图/示意图提供统一 matplotlib 样式——
-     宋体+Times New Roman、正文 9pt(图例 7pt、子图编号 10.5pt)、
-     四边 0.7pt 框线、刻度朝内仅下/左、主刻度 2.1mm/次刻度 1mm(均 0.7pt、
-     次刻度二分主刻度)、仅主网格(点划线 0.5pt)、数据线 1pt、
-     四色定序 #CB0505 主线 → 灰/蓝/绿(>4 条自动补稳妥色)。
-     排列规范(A4 一行 14.4cm):排列一 单图 72×52 / 两图 144×52 /
-     3-4 图 144×104;排列二 一行三张 48×34.6;排列三 长曲线通栏
-     144×52 逐行向下。详见同技能 SKILL.md 与 references/style-*.md。
+用途:为数据图/展示图/示意图提供统一 matplotlib 样式。
+     字体:宋体+Times New Roman;文字 8pt,刻度数字 7.5pt,图例 6pt。
+     线宽分三档:数据线 1pt,图框与刻度线 0.7pt,网格 0.5pt(短划线,仅主网格)。
+     刻度朝内、只在下边和左边;主刻度长 1.47mm,次刻度长 0.7mm,
+     次刻度二分主刻度。配色为四色定序:#CB0505 主线,之后依次灰、蓝、绿,
+     超过 4 条自动补稳妥色。
+     画幅与字号基准(2026-12-11 定稿):70×50mm(7×5cm,紧凑布局),
+     其他目标高度按 k=H/50 等比缩放。排列一:单图 70×50,两图 140×50,
+     3-4 图 140×100;排列二:一行三张,每张 46.67×33.33;
+     排列三:长曲线通栏 140×50,逐行向下。子图编号 (a)(b)(c) 由用户
+     在 Visio 中标注,脚本不打编号。出处留档:师兄样张 272×190mm、
+     数字 28pt、文字 30pt,只作比例参考。详见同技能 SKILL.md 与
+     references/style-*.md。
 依赖:matplotlib、numpy、Pillow(TIFF 输出需要)
 
 用法:
@@ -17,7 +22,7 @@
     sys.path.insert(0, r"C:\\Users\\35160\\.zcode\\skills\\scientific-plotting\\scripts")
     import sci_style as ss
     ss.apply_style()
-    fig, axes = ss.new_panels(2)        # 两图排列,自动 (a)(b) 编号
+    fig, axes = ss.new_panels(2)        # 两图排列 140×50(编号由用户 Visio 标注)
     ...
     ss.cap_axes(ax, xlim=(0, 10))
     ss.save_tiff(fig, r"out.tiff")
@@ -27,34 +32,39 @@
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.ticker import AutoMinorLocator, MaxNLocator
+from matplotlib.ticker import AutoMinorLocator, MaxNLocator, NullLocator
 
 # ---------- 规范常量(与 SKILL.md / style-*.md 一致,勿随意改动) ----------
 MM = 1 / 25.4                       # 毫米 -> 英寸
 
-# 排列尺寸 (mm):A4 一行 14.4cm
-PANEL_W_MM, PANEL_H_MM = 72.0, 52.0     # 排列一:单张子图 7.2×5.2cm
-ROW_W_MM = 144.0                        # 通栏宽 14.4cm(排列一多图/排列三)
-ROW3_W_MM, ROW3_H_MM = 48.0, 34.6       # 排列二:一行三张 4.8×3.46cm
-CELL_GAP_MM = 0.0                       # 栅格无缝:2×72=144、3×48=144;
+# 画幅与字号基准(2026-12-11 用户定稿):工作画幅 70×50mm(7×5cm,紧凑布局),
+# 文字 8pt、刻度数字 7.5pt、图例 6pt;其他目标高度按 k=H/50 等比缩放。
+# 出处留档:师兄样张 272×190mm、数字 28pt、文字 30pt,只作比例参考,不作推导源。
+PANEL_W_MM, PANEL_H_MM = 70.0, 50.0        # 排列一:单张子图 7×5cm
+ROW_W_MM = 2.0 * PANEL_W_MM                # 通栏宽 140mm(排列一多图/排列三)
+ROW3_W_MM, ROW3_H_MM = 2/3 * PANEL_W_MM, 2/3 * PANEL_H_MM   # 排列二:一行三张 46.667×33.333
+CELL_GAP_MM = 0.0                       # 栅格无缝:2×70=140、3×46.67=140;
                                         # 子图间视觉间隔由面板内留白提供
 
-# 每张子图四周留白 (mm):按 9pt 文字的实际占用宽度标定,与画幅解耦
-MARGIN_L_MM = 12.5
-MARGIN_R_MM = 2.5
-MARGIN_B_MM = 10.0
-MARGIN_T_MM = 2.5
+# 每张子图四周留白 (mm):按 8pt 文字的实际占用宽度标定,与画幅解耦
+# (9pt 时代标定值为 12.5/2.5/10.0/2.5)
+MARGIN_L_MM = 11.0
+MARGIN_R_MM = 2.2
+MARGIN_B_MM = 8.8
+MARGIN_T_MM = 2.2
 
 FONT_FAMILY = "serif"
-FONT_SERIF = ["Times New Roman", "SimSun"]   # 西文 TNR,中文回退宋体
-FONT_SIZE = 9                                # 正文/轴标题/刻度 9pt
-LEGEND_SIZE = 7                              # 图例 7pt
-PANEL_LABEL_SIZE = 10.5                      # 子图编号 (a)(b)(c) 10.5pt
-LINE_W = 1.0                                 # 数据线宽 (pt)
-FRAME_W = 0.7                                # 四边框线宽 (pt)
-GRID_W = 0.5                                 # 网格线宽 (pt)
-TICK_MAJOR_PT = 2.1 * 72.0 / 25.4            # 主刻度长 2.1mm -> 5.95pt
-TICK_MINOR_PT = 1.0 * 72.0 / 25.4            # 次刻度长 1.0mm -> 2.83pt
+FONT_SERIF = ["Times New Roman", "SimSun"]   # 西文 Times New Roman,中文回退宋体
+TEXT_SIZE = 8.0                              # 文字/轴标题 8pt
+NUM_SIZE = 7.5                               # 刻度数字 7.5pt,略小于文字
+LEGEND_SIZE = 6.0                            # 图例 6pt
+PANEL_LABEL_SIZE = 9.3                       # 子图编号备用字号(默认不打编号,见 label_panels)
+FONT_SIZE = TEXT_SIZE                        # 兼容旧脚本的历史别名(等于文字字号)
+LINE_W = 1.0                                 # 数据线宽(pt):图内的折线、柱状、误差棒
+FRAME_W = 0.7                                # 图框与刻度线宽(pt):外部骨架
+GRID_W = 0.5                                 # 网格线宽(pt)
+TICK_MAJOR_PT = 1.47 * 72.0 / 25.4           # 主刻度长 1.47mm(2.1mm×0.7),合 4.17pt
+TICK_MINOR_PT = 0.7 * 72.0 / 25.4            # 次刻度长 0.7mm(1.0mm×0.7),合 1.98pt
 DPI = 600                                    # 交付分辨率
 
 MAIN = (203 / 255, 5 / 255, 5 / 255)         # #CB0505 重要线主色
@@ -85,11 +95,11 @@ def apply_style():
         "font.family":       FONT_SERIF,
         "font.serif":        FONT_SERIF,
         "mathtext.fontset":  "stix",
-        "font.size":         FONT_SIZE,
-        "axes.titlesize":    FONT_SIZE,
-        "axes.labelsize":    FONT_SIZE,
-        "xtick.labelsize":   FONT_SIZE,
-        "ytick.labelsize":   FONT_SIZE,
+        "font.size":         TEXT_SIZE,
+        "axes.titlesize":    TEXT_SIZE,
+        "axes.labelsize":    TEXT_SIZE,
+        "xtick.labelsize":   NUM_SIZE,
+        "ytick.labelsize":   NUM_SIZE,
         "legend.fontsize":   LEGEND_SIZE,
         # 框线:四边全画 0.7pt;主/次刻度线均 0.7pt
         "axes.linewidth":    FRAME_W,
@@ -97,7 +107,7 @@ def apply_style():
         "ytick.major.width": FRAME_W,
         "xtick.minor.width": FRAME_W,
         "ytick.minor.width": FRAME_W,
-        # 刻度:朝内;仅下/左两边有刻度(上/右只画边框);主 2.1mm、次 1mm
+        # 刻度:朝内;仅下/左两边有刻度(上/右只画边框);主 1.47mm、次 0.7mm
         "xtick.major.size":  TICK_MAJOR_PT,
         "ytick.major.size":  TICK_MAJOR_PT,
         "xtick.minor.size":  TICK_MINOR_PT,
@@ -154,13 +164,13 @@ def new_panels(n, mode=None, top_mm=0.0, gap_mm=0.0):
     """按论文排列规范新建多面板画布,返回 (fig, [ax, ...])。
 
     mode 缺省按 n 自动:
-      n=1   排列一 单图       72×52
-      n=2   排列一 一行两图   144×52
-      n=3-4 排列一 两行(2+1)  144×104
-      n>4   排列二 一行三张   每张 48×34.6,行数=ceil(n/3)
+      n=1   排列一 单图       70×50
+      n=2   排列一 一行两图   140×50
+      n=3-4 排列一 两行(2+1) 140×100
+      n>4   排列二 一行三张   每张 46.67×33.33,行数=ceil(n/3)
     mode 显式指定:
       "row3"  强制排列二(含 n<=4 的批量展示场景)
-      "stack" 排列三 长曲线通栏逐行向下,每行 144×52
+      "stack" 排列三 长曲线通栏逐行向下,每行 140×50
     top_mm:图例置顶等外部标注高度——画布整体加高该值,面板下移;
     图例随后用 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02))。
     未用满的栅格槽不生成坐标轴。子图编号用 label_panels() 统一打。
@@ -202,11 +212,12 @@ PANEL_LABEL_HEAD_MM = 2.5                  # 子图格顶缘额外留白(编号�
 
 
 def label_panels(axes, labels=None):
-    """子图编号:标在子图格子左上角、**与线框上边缘平齐**——文字顶边
-    对齐轴框顶线,横向挂在左侧留白内(y 轴标签更靠左);(a)(b)(c)... 10.5pt。
+    """子图编号(默认不用):编号 (a)(b)(c) 由用户后期在 Visio 中标注,
+    脚本一律不打编号;仅当用户明确要求脚本编号时才调用本函数。
+    标在子图格子左上角、与线框上边缘平齐,横向挂在左侧留白内,9.3pt。
     编号不占用框上高度,面板顶部留白因此收窄,线框可以更高。
 
-    无子图(单图)不要调用本函数;有子图必须逐张编号。
+    单图不要调用;多面板默认也不调用(用户 Visio 标注)。
     """
     if labels is None:
         labels = [f"({chr(97 + i)})" for i in range(len(axes))]
@@ -222,7 +233,7 @@ def label_panels(axes, labels=None):
 
 def new_figure(w_mm=PANEL_W_MM, h_mm=PANEL_H_MM, single_ax=True,
                margins=True):
-    """自由尺寸画布(毫米)。数据图单张用缺省 72×52(排列一);
+    """自由尺寸画布(毫米)。数据图单张用缺省 70×50(排列一);
     示意图/展示图可用任意尺寸(视觉比例按"14.4cm 宽-10.5pt 文字"设计)。
     single_ax=True 返回 (fig, ax);margins=False 时不做子图留白
     (示意图全幅自绘时用)。"""
@@ -237,12 +248,12 @@ def new_figure(w_mm=PANEL_W_MM, h_mm=PANEL_H_MM, single_ax=True,
     return fig
 
 
-def new_figure_axbox(ax_w_mm=57.0, ax_h_mm=39.5,
+def new_figure_axbox(ax_w_mm=56.8, ax_h_mm=39.0,
                      l_mm=None, r_mm=None, b_mm=None, t_mm=None,
                      single_ax=True):
     """按"图框(坐标区)尺寸"新建画布:图框严格 = ax_w×ax_h mm,
     画布 = 图框 + 四边留白。图例置顶等外部标注把高度计入 t_mm。
-    缺省图框 57×39.5 = 排列一单图 72×52 扣除标准留白。"""
+    缺省图框 56.8×39.0 = 排列一单图 70×50 扣除标准留白。"""
     l = MARGIN_L_MM if l_mm is None else l_mm
     r = MARGIN_R_MM if r_mm is None else r_mm
     b = MARGIN_B_MM if b_mm is None else b_mm
@@ -285,7 +296,8 @@ def cap_axes(ax, xlim=None, ylim=None, min_ticks=5, cap_x=True, cap_y=True):
     数值轴同时挂子刻度定位器(次刻度二分主刻度,不标数字)。
 
     xlim/ylim 传 (lo, hi);缺省时用当前自动范围。放在出图前最后一步调用。
-    分类轴(如柱状图的组名)传 cap_x=False 跳过,保留原类别刻度;
+    分类轴(如柱状图的组名、月份)传 cap_x=False 跳过,保留原类别刻度;
+    **分类轴同时不挂次刻度**(类目之间没有中间值,1.5 月无意义);
     封头规则只用于数值轴。范围选择先观察数据:如 1.1–5.5 → 0–6 间距 1;
     0.95–0.99 → 0.94–1 间距 0.01;等间距封头,不强行封头。
     """
@@ -296,6 +308,8 @@ def cap_axes(ax, xlim=None, ylim=None, min_ticks=5, cap_x=True, cap_y=True):
     if cap_x:
         ax.set_xticks(_capped_ticks(*ax.get_xlim(), min_ticks))
         ax.xaxis.set_minor_locator(AutoMinorLocator(2))
+    else:
+        ax.xaxis.set_minor_locator(NullLocator())   # 分类轴无次刻度
     if cap_y:
         ax.set_yticks(_capped_ticks(*ax.get_ylim(), min_ticks))
         ax.yaxis.set_minor_locator(AutoMinorLocator(2))

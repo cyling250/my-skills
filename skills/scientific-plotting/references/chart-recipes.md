@@ -1,7 +1,7 @@
 # 图型代码配方(chart-recipes)
 
-所有配方都以这段开头为前提(路径即技能安装路径)。视觉规范(排列/字体/刻度/网格)以
-`style-data.md` 为准,本文件只管代码骨架:
+所有配方都以这段开头代码为前提,其中的路径即技能安装路径。视觉规范(排列、字体、
+刻度、网格)以 `style-data.md` 为准,本文件只负责代码骨架:
 
 ```python
 import sys
@@ -9,31 +9,31 @@ sys.path.insert(0, r"C:\Users\35160\.zcode\skills\scientific-plotting\scripts")
 import numpy as np
 import sci_style as ss
 
-ss.apply_style()   # 宋体+TNR 9pt(图例 7pt)、0.7pt 框、1pt 线、主刻度短划网格(已默认开)
+ss.apply_style()   # 宋体+TNR 文字 8pt/数字 7.5pt(图例 6pt)、0.7pt 框、1pt 线、主刻度短划网格(已默认开)
 ```
 
-通用收尾(数据图):`ss.cap_axes(ax, xlim=..., ylim=...)` → `ss.save_tiff(fig, path)` →
-`ss.png_twin(fig, path)`(MD 预览孪生)。
-画布:单图 `ss.new_figure()`(缺省排列一 72×52mm);多面板 `ss.new_panels(n)`
-(自动排列,>4 张自动一行三张);长曲线 `ss.new_panels(n, mode="stack")`。
-数据序列 >4 条用 `ss.colors(n)` 自动补稳妥色;数据带误差且用户未说明样式,先问
-「带帽误差棒 ±SD」还是「半透明阴影带」。
+数据图的通用收尾分三步:先 `ss.cap_axes(ax, xlim=..., ylim=...)` 给坐标轴封头,
+再 `ss.save_tiff(fig, path)` 输出交付原件,最后 `ss.png_twin(fig, path)` 生成
+Markdown 预览孪生。画布方面,单图用 `ss.new_figure()`(缺省排列一 70×50mm),
+多面板用 `ss.new_panels(n)`(超过 4 张自动排成一行三张),长曲线用
+`ss.new_panels(n, mode="stack")`。数据序列超过 4 条时用 `ss.colors(n)` 自动补足
+稳妥色;数据带误差且用户未说明样式时,先问用户要带帽误差棒 ±SD 还是半透明阴影带。
 
 ---
 
 ## 0. 多面板工作流(先子图后拼接,正式出图推荐)
 
-多子图不必一张画布直绘:先把每张子图按其排列单格尺寸**独立渲染成面板文件**
-(排列一单格 72×52、排列二 48×34.6;编号随面板单独打),再用拼接函数合成总图。
-面板是独立小图:可单看、可复用、改版式只重拼不重画。
+多子图不必在一张画布上直绘:先把每张子图按其排列单格尺寸独立渲染成面板文件
+(排列一单格 70×50、排列二单格 46.67×33.33),面板**不带编号**,
+(a)(b)(c) 由用户后期在 Visio 中标注;再用拼接函数把面板合成总图。
+面板是独立的小图,可单独查看、可复用,改版式时只需重新拼接,不必重画。
 
 ```python
-def panel_a(path):                               # 面板 = 独立小图,自带编号
+def panel_a(path):                               # 面板 = 独立小图,不带编号
     ss.apply_style()
-    fig, ax = ss.new_figure()                    # 单格画布 = 排列一 72×52
+    fig, ax = ss.new_figure()                    # 单格画布 = 排列一 70×50
     ...
     ss.cap_axes(ax, xlim=..., ylim=...)
-    ss.label_panels([ax], ["(a)"])               # 多面板图的子图:编号随面板打
     fig.savefig(path, dpi=600, facecolor="white")
 
 import os; os.makedirs("panels", exist_ok=True)
@@ -45,17 +45,18 @@ ss.stitch_panels([f"panels/panel_{c}.png" for c in "abcd"],
 ss.report_size_mm("fig_x.tiff")                  # 拼接后核对总图画幅
 ```
 
-行内面板数不同、尺寸不同的混合版式(如通栏总览行 + 一行三张行)用
-`ss.stitch_rows(rows, out)`,`rows = [[路径,...],[路径,...]]`,行高取该行
-最高面板、行内垂直居中、栅格无缝。TIFF 走 LZW;同名 `.png` 作 MD 预览孪生
-(拼接两次或由 TIFF 孪生转换)。
+各行的面板数或尺寸不同的混合版式(如通栏总览行加一行三张行),用
+`ss.stitch_rows(rows, out)` 拼接,`rows` 参数形如 `[[路径,...],[路径,...]]`,
+每个元素是该行面板路径的列表;行高取该行最高的面板,行内垂直居中,栅格无缝衔接。
+TIFF 采用 LZW 压缩;同名 `.png` 作为 Markdown 预览孪生(拼接两次得到,
+或由 TIFF 孪生转换)。
 
 ---
 
 ## 1. 折线图
 
 ```python
-fig, ax = ss.new_figure()                       # 排列一单图 72×52mm
+fig, ax = ss.new_figure()                       # 排列一单图 70×50mm
 x = np.linspace(0, 10, 200)
 ax.plot(x, np.sin(x),        color=ss.MAIN, lw=ss.LINE_W, label="Case A")  # 重要线主色
 ax.plot(x, np.sin(x - 1.0),  color=ss.GRAY, lw=ss.LINE_W, label="Case B")  # 对比线
@@ -67,13 +68,20 @@ ss.cap_axes(ax, xlim=(0, 10), ylim=(-1.5, 1.5)) # 封头+主刻度+子刻度
 ss.save_tiff(fig, r"fig_line_amplitude.tiff")
 ```
 
-要点:第 1 条序列用主色 `ss.MAIN`,对比线依次 `ss.GRAY/BLUE/GREEN`;默认无 marker,用户要标点时加 `marker="o", markersize=3, markevery=...`;网格默认已开,不要重复调 add_grid。
-**颜色与线型分层**:颜色区分主类别(不同骨干/方法);同类别内的不同情况用线型区分——典型:同一骨干的训练/验证曲线同色,实线=训练、虚线=验证(`ls="-"`/`ls="--"`)。数值重合且有物理意义的曲线(如两条本就该相同的链路)保持覆盖即可,在图注中说明,不强行加线型。
-**轴范围贴数据**:ylim/xlim 按数据极值 + ~5% 余量手选整齐值(如数据 0~0.22 → ylim=(0, 0.25)),不要拉到远超数据。
-**图例置顶(外部标注)**:图例放图上方时,不要用 `subplots_adjust` 挤压图框——改用
-`ss.new_panels(n, top_mm=13)`(画布整体加高 13mm,面板下移),再
-`ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2)`;满高柱状图、
-分组柱状图 + 容差线常见此版式。多面板共享图例时同理,图例横跨整个通栏。
+- 第 1 条序列用主色 `ss.MAIN`,对比线依次用 `ss.GRAY`、`ss.BLUE`、`ss.GREEN`。
+- 默认不带 marker;用户要求标出数据点时加 `marker="o", markersize=3, markevery=...`。
+- 网格默认已开,不要再调用 `add_grid`。
+- **颜色与线型分层**:颜色区分主类别(不同骨干、方法),同一类别内的不同情况用
+  线型区分;典型做法是同一骨干的训练与验证曲线共用一种颜色,实线表示训练、
+  虚线表示验证(`ls="-"` 与 `ls="--"`)。
+- 数值重合且本就有物理意义的曲线(如两条理应相同的链路)保持覆盖,在图注中说明
+  即可,不强行加线型区分。
+- **轴范围贴数据**:`ylim` 与 `xlim` 按数据极值加约 5% 余量手选整齐值
+  (如数据在 0~0.22,`ylim` 取 (0, 0.25)),不拉到远超数据的范围。
+- **图例置顶(外部标注)**:图例放图上方时,不要用 `subplots_adjust` 挤压图框,
+  改用 `ss.new_panels(n, top_mm=13)` 把画布整体加高 13mm、面板下移,再以
+  `ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2)` 置顶;
+  满高柱状图、分组柱状图加容差线常见此版式。多面板共享图例时同理,图例横跨整个通栏。
 
 ## 2. 柱状图
 
@@ -95,13 +103,19 @@ ss.save_tiff(fig, r"fig_bar_compare.tiff")
 ss.png_twin(fig, r"fig_bar_compare.png")         # MD 预览孪生
 ```
 
-分类轴的封头规则只约束数值轴:x 用 `set_xticks(类别位置)` + `set_xticklabels(组名)`,并传 `cap_x=False` 跳过数值封头。柱子过密时可用 `ss.no_grid(ax)` 关网格。缺失类目(如某组无该系列)传 `np.nan`,柱子自动留空,图注说明。
+分类轴的封头规则只约束数值轴:x 轴用 `set_xticks` 设类别位置、`set_xticklabels`
+设组名,并传 `cap_x=False` 跳过数值封头,次刻度也随之自动去除(类目之间没有
+中间值,`cap_axes` 已内置这一处理)。柱子过密时可用 `ss.no_grid(ax)` 关掉网格。
+缺失类目(某组没有该系列)传 `np.nan`,柱子自动留空,在图注中说明。
 
-**分类标签装不下留白时**:按阶梯处理,画幅不动(排列一单图保持 72×52mm)——① 缩写并在图注解码(如 RC = rectangular column);② 旋转 ≤30°(`rotation=25~30, ha="right"`),垂直占用 ≈ 标签长×sinθ+字高 ≤ 底留白 10mm;③ 拆多行;④ 仍不行问用户。
+分类标签在留白里装不下时,画幅不动(排列一单图保持 70×50mm),按阶梯顺序处理:
+先缩写并在图注中解码(如 RC 表示 rectangular column);再旋转,角度不超过 30°
+(`rotation=25~30`,搭配 `ha="right"`),垂直占用约为标签长乘以旋转角的正弦
+再加字高,控制在底留白 8.8mm 以内;然后拆成多行;仍不行就问用户。
 
 ## 3. 长折线图(时间/波形,横轴单位秒)——排列三
 
-波形/时程类走**排列三**:通栏 144×52mm、多道子图依次向下排列。
+波形、时程类数据使用排列三:画幅为通栏 140×50mm,多道子图依次向下排列。
 
 ```python
 fs, t_end = 1000.0, 30.0                        # 采样率、时长
@@ -118,8 +132,8 @@ ss.cap_axes(ax, xlim=(0, t_end))
 ss.save_tiff(fig, r"fig_wave_timeseries.tiff")
 ```
 
-横轴是**常规数值轴**,不要用日期轴;刻度数 ≥5 且封头由 `cap_axes` 保证。
-多道时程用 `ss.new_panels(k, mode="stack")`,子图编号 `ss.label_panels(axes)`。
+横轴是常规数值轴,不使用日期轴;刻度数不少于 5,封头由 `cap_axes` 保证。
+多道时程用 `ss.new_panels(k, mode="stack")`。
 
 ## 4. 雷达图(指标对比,仅线条不填充)
 
@@ -139,7 +153,7 @@ for vals, c, lb in ((vals_a, ss.MAIN, "Model A"), (vals_b, ss.GRAY, "Model B")):
 ax.set_xticks(angles[:-1])
 ax.set_xticklabels(metrics)
 ax.set_ylim(0, 1.0)
-ax.set_yticks([0.5, 1.0])                        # 60mm 画幅 9pt 数字易挤,圈数宁少勿多
+ax.set_yticks([0.5, 1.0])                        # 50mm 画幅 7.5pt 数字易挤,圈数宁少勿多
 ss.style_polar_frame(ax)                         # 外圈 0.7pt,网格灰/短划/0.5pt
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.10),
           ncol=2, columnspacing=1.0, handlelength=1.5)   # 画幅小,图例放图下方
@@ -158,7 +172,7 @@ im = ax.imshow(corr, cmap="RdBu_r", vmin=-1, vmax=1)
 ax.set_xticks(range(n)); ax.set_yticks(range(n))
 ax.set_xticklabels([f"V{i+1}" for i in range(n)], rotation=45, ha="right")
 ax.set_yticklabels([f"V{i+1}" for i in range(n)])
-if n <= 5:                                       # 60mm 画幅:格子够大才放得下 "-0.12"
+if n <= 5:                                       # 50mm 画幅:格子够大才放得下 "-0.12"
     for i in range(n):
         for j in range(n):
             v = corr[i, j]
@@ -170,14 +184,14 @@ cbar.set_label("Pearson r")
 ss.save_tiff(fig, r"fig_heatmap_corr.tiff")
 ```
 
-热力图无传统坐标轴,封头规则不适用;60mm 画幅下行列 >5 时格内放不下数字,一律省略标注。
+热力图无传统坐标轴,封头规则不适用;50mm 画幅下行列超过 5 时格内放不下数字,一律省略标注。
 
 ## 6. 示意图(必须 SVG,圆角矩形+箭头;视觉规范见 style-schematic.md)
 
-示意图走 `style-schematic.md`:全部圆角矩形、橙/蓝分组框 3pt、细节框 0.7pt 黑边
-黑字、嵌入真实感元素、符号固化。画幅自由(视觉比例按 14.4cm–10.5pt 设计),
-matplotlib 路线可用 `plt.figure(figsize=...)` 自由尺寸 + `ss.save_svg`;
-直接写 SVG XML 亦可。
+示意图遵循 `style-schematic.md`:全部使用圆角矩形,橙、蓝分组框 3pt,细节框
+0.7pt 黑边黑字,嵌入真实感元素,符号固化。画幅自由,视觉比例按 14.4cm 与
+10.5pt 设计;matplotlib 路线可用 `plt.figure(figsize=...)` 取自由尺寸,再用
+`ss.save_svg` 输出,直接写 SVG XML 也可以。
 
 ```python
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
@@ -218,6 +232,8 @@ ss.png_twin(fig, r"schematic_signal_flow.png")   # 预览孪生
 
 ## 7. 误差的两种合法画法(先问用户选哪种)
 
+误差有两种合法画法,动手前先问用户选哪一种:带帽端 ±SD 的误差棒,或半透明阴影带。
+
 ```python
 # (a) 带帽端 ±SD 误差棒
 ax.errorbar(x, y, yerr=sd, capsize=3, ls="-", lw=ss.LINE_W, color=ss.MAIN)
@@ -247,4 +263,4 @@ ss.save_tiff(fig, r"fig_bar_sig.tiff")
 4. 颜色 >4 条用 `ss.colors(n)` 了吗?误差样式问过用户了吗?
 5. 第 1 条序列是不是主色 `ss.MAIN`?对比线是不是 GRAY/BLUE/GREEN 色带?
 6. 输出扩展名对吗:数据图 `.tiff`(+`.png` 孪生)、示意图 `.svg`(+`.png` 孪生)?
-7. 多面板有没有 `ss.label_panels()` 打 (a)(b)(c) 编号?单图不编号。
+7. 图内是否**不带** (a)(b)(c) 编号(编号由用户在 Visio 标注)?仅用户明确要求时才调 `label_panels`。
