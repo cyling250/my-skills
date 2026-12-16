@@ -33,7 +33,7 @@ description: yudao-boot-mini（芋道/ruoyi-vue-pro）复现级完整设计知�
 
 ## 使用原则
 
-1. **先查文档再回答**：答案带分册文件名＋章节号（如"见 backend/02 §1.9"）；每条结论自带源码相对路径，需更细粒度时按路径回本地克隆核对：`F:\GoodyBox\_yudao-ref\yudao-boot-mini` 与 `F:\GoodyBox\_yudao-ref\yudao-ui-admin-vue3`（gitee 主分支，2026-12-10）。
+1. **先查文档再回答**。答案带分册文件名、章节号（如“见 backend/02 §1.9”）和源码相对路径。需要核对时，从当前工作区配置或本机项目目录定位 `yudao-boot-mini` 与 `yudao-ui-admin-vue3`，按仓库内相对路径查证。分册对应的源码基线为 Gitee 主分支（2026-12-10）。找不到源码时，明确说明只依据技能文档作答。
 2. **冲突以源码为准**：发现文档与源码不符，以源码为准回答，并提示用户文档该处过时。
-3. **借用设计先对照取舍结论**：《F:\GoodyBox\docs\design\GoodyBox待加入设计.md》已有"引入/不引入"裁决（双 token、多租户、RBAC 等已裁定不引入），GoodyBox 项目内先查该文档，不要推翻已定裁决。
+3. **借用设计先对照取舍结论**。在当前 GoodyBox 工作区查阅 `docs/design/GoodyBox待加入设计.md`，遵循文档对双 token、多租户、RBAC 等机制的既有裁决。找不到工作区或文档时，不假定本地路径或裁决内容。
 4. **复现任务按序执行**：后端按 backend/00 §0.2——SQL 建库 → 框架层 → 认证 RBAC（端点抄 backend/02 §1.10.6）→ 业务域 → 外围；前端按 frontend/00 目录地图搭工程 → 请求层与鉴权（frontend/02）→ 路由权限（frontend/03）→ 业务页面（模式抄 frontend/01 §CRUD 骨架）。
