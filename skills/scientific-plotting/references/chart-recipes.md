@@ -5,7 +5,9 @@
 
 ```python
 import sys
-sys.path.insert(0, r"C:\Users\35160\.zcode\skills\scientific-plotting\scripts")
+from pathlib import Path
+SKILL_ROOT = Path("<当前会话提供的 scientific-plotting 技能目录>")
+sys.path.insert(0, str(SKILL_ROOT / "scripts"))
 import numpy as np
 import sci_style as ss
 

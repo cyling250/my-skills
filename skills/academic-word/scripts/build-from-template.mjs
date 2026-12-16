@@ -53,9 +53,9 @@ if (!rootTag || !sectPr) {
 // 3.5) 规范样式解析：内容模块一律写规范 styleId（Heading1/Caption/Table3Line 等），
 // 底版实际 styleId 以【样式名】为键解析（Word 保存底版会把 styleId 改名，如 Heading1→1、Caption→a3）。
 const CANON_NAMES = {
-  Heading1: 'heading 1', Heading2: 'heading 2', Heading3: 'heading 3', Caption: 'caption',
-  Title: 'Title', Subtitle: 'Subtitle', Figure: 'Figure', TableContent: 'Table Content',
-  Table3Line: 'Three Line Table', Normal: 'Normal', Bibliography: 'bibliography',
+  Heading1: 'heading 1', Heading2: 'heading 2', Heading3: 'heading 3', Heading4: 'heading 4',
+  Caption: 'caption', Title: 'Title', Subtitle: 'Subtitle', Figure: 'Figure', TableContent: 'Table Content',
+  Table3Line: 'Three Line Table', TableGrid: 'Table Grid', Normal: 'Normal', Bibliography: 'bibliography',
 };
 const escAttr = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const baseStylesXml = fs.readFileSync(path.join(PKG, 'word', 'styles.xml'), 'utf8');

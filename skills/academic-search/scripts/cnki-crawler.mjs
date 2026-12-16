@@ -1,7 +1,7 @@
 // 创建时间：2026-12-02 23:30；更新：2026-12-02 23:55（v2：加 clearSelection、下载 saveAs 直存、剪贴板劫持免弹框路线）
 // 用途：知网（CNKI）高级检索→批量选择→自定义导出 的浏览器爬虫步骤库（2026-12-02 实地验证）。
 //       由 browser-use 的 mcp__node_repl__js 调用：先按 control-browser 技能 bootstrap，
-//       `const C = await import(pathToFileURL('C:/Users/35160/.zcode/skills/academic-search/scripts/cnki-crawler.mjs').href)`，
+//       `const C = await import(pathToFileURL('<当前会话提供的 academic-search 技能目录>/scripts/cnki-crawler.mjs').href)`，
 //       传入已绑定 tab 调用各步骤。所有步骤内置 800–2500ms 随机延迟模拟人操作；验证码一律交用户。
 // 纪律：只做页面可见操作；不做高频批量抓取；翻页/检索间隔保持自然。
 

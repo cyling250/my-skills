@@ -19,7 +19,9 @@
 
 用法:
     import sys
-    sys.path.insert(0, r"C:\\Users\\35160\\.zcode\\skills\\scientific-plotting\\scripts")
+    from pathlib import Path
+    SKILL_ROOT = Path("<当前会话提供的 scientific-plotting 技能目录>")
+    sys.path.insert(0, str(SKILL_ROOT / "scripts"))
     import sci_style as ss
     ss.apply_style()
     fig, axes = ss.new_panels(2)        # 两图排列 140×50(编号由用户 Visio 标注)

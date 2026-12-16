@@ -54,8 +54,8 @@
 
 ```js
 // 开题报告内容模块（academic-word 契约：export const doc = { title?, body, media? }）
-import { RT, bodyP, ref, threeLine } from 'file:///C:/Users/35160/.zcode/skills/academic-word/scripts/word-parts.mjs';
-import { heading, caption } from 'file:///C:/Users/35160/.zcode/skills/academic-word/scripts/hust-builders.mjs';
+import { RT, bodyP, ref, threeLine } from '<按当前会话提供的技能目录解析出的 academic-word>/scripts/word-parts.mjs';
+import { heading, caption } from '<按当前会话提供的技能目录解析出的 academic-word>/scripts/hust-builders.mjs';
 
 const P = t => bodyP(RT(t));                                       // 正文段（默认 Normal 样式）
 const BIB = t => bodyP(RT(t), '<w:pStyle w:val="Bibliography"/>');  // 参考文献条目（悬挂 2 字符）
@@ -101,7 +101,7 @@ export const doc = { title: '题名', body: c.join('\n') };
 构建命令（模块里用绝对 `file:///` 路径导入构件，所以模块放哪个项目目录都能跑）：
 
 ```bash
-node "C:/Users/35160/.zcode/skills/academic-word/scripts/build-from-template.mjs" "C:/Users/35160/.zcode/skills/academic-word/templates/hust-base.docx" <内容模块.mjs> <输出.docx>
+node "<当前会话提供的 academic-word 技能目录>/scripts/build-from-template.mjs" "<当前会话提供的 academic-word 技能目录>/templates/hust-base.docx" <内容模块.mjs> <输出.docx>
 ```
 
 ## 5. 与用户工作稿的已知差异
