@@ -30,6 +30,7 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
 | ZCode 官方预装工具 | 仅在 ZCode 会话中使用相应预装工具；Codex CLI 等其他客户端检查自身可用的工具与路径，不假定可访问 ZCode 专属目录。 | 仅在当前会话实际提供时调用。
 | MSVC | `D:\Microsoft Visual Studio\18\Community` | 编译前先执行 `VC\Auxiliary\Build\vcvars64.bat` |
 | CMake | `D:\CMake\bin` | 已在 PATH |
+| Rust（rustup，stable-x86_64-pc-windows-msvc） | **C 机**：`D:\Rust\cargo`（CARGO_HOME）、`D:\Rust\rustup`（RUSTUP_HOME）；**E 机**：未登记，按 `where cargo` 实测 | **C 机**已设用户级环境变量 `CARGO_HOME`/`RUSTUP_HOME`，PATH 含 `D:\Rust\cargo\bin`，不在 `%USERPROFILE%\.cargo`；链接器用 MSVC，编译前同样先执行 `vcvars64.bat`；crates.io（国外）下载加代理前缀 |
 | TeX Live 2026 | `D:\texlive\2026\bin\windows` | pdflatex/xelatex |
 | .NET | **C 机**：SDK 10.0.403（LTS）装于 `D:\dotnet`，已加入用户 PATH；**E 机**：仅运行时 `C:\Program Files\dotnet`（未装 SDK，`D:\dotnet` 不存在），需编译任务先向用户确认再装 | `dotnet new sln` 默认生成 slnx 格式（C 机）；NuGet 恢复（nuget.org，国外）加代理前缀；遥测已用 `DOTNET_CLI_TELEMETRY_OPTOUT=1` 关闭（C 机） |
 
