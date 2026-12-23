@@ -31,7 +31,7 @@
 
 - 当前机器为 Windows。命令、编码、脚本、网络分流和 Office 路由统一遵循 `environment.md`。
 - Rust 工具链在用户目录为 `C:\Users\35160` 的那台机器上装在 D 盘（`D:\Rust\cargo`、`D:\Rust\rustup`，由用户级环境变量 `CARGO_HOME`、`RUSTUP_HOME` 指定，不在 `%USERPROFILE%\.cargo`），路径与用法见 `environment.md` 工具链表。
-- Abaqus 2026 依赖的 Oracle JDK 21.0.9 装在 `C:\Program Files\Java\jdk-21`（SIMULIA 只认 Oracle JDK，查注册表 `JavaSoft\JDK`；SHA-256 已对官方存档核验）；开发用 JDK 21 仍为 `D:\JAVA\jdk21`（Temurin），全局默认 `java` 与 `JAVA_HOME` 保持 jdk8 不变。路径与用法见 `environment.md` 工具链表。
+- Abaqus 2026 依赖的 Oracle JDK 21.0.9 装在 `D:\JAVA\jdk21-oracle`（SIMULIA 只认 Oracle JDK，查注册表 `JavaSoft\JDK`；源 exe SHA-256 已对官方存档核验，由其解出的 MSI 以 INSTALLDIR 安装到 D 盘）；开发用 JDK 21 仍为 `D:\JAVA\jdk21`（Temurin），全局默认 `java` 与 `JAVA_HOME` 保持 jdk8 不变。路径与用法见 `environment.md` 工具链表。
 - **后台长跑任务必须保证能退出**：启动后告知任务与日志路径；停止任务时必须终止整棵进程树（Windows 用 `taskkill /F /T`，或枚举子进程逐个 `Stop-Process`——只杀外壳会留下孤儿 python）；停止或完成后台任务后必须验证无残留进程（`Get-Process python`）再继续后续操作；长跑脚本内的重试逻辑必须有界（有限次数）。运行中的任务每个 python 进程存活数分钟属正常，停止后才残留的才是孤儿。**完成通知由后台任务自身触发，禁止再挂轮询监视进程（如 `until ... sleep` 循环）**。
 - 共享源是 ZCode 用户目录（本机 `C:\Users\35160\.zcode`，另一台按实际目录定位）。Codex 通过文件符号链接读取同一份 AGENTS.md，通过目录联接读取各共享技能和细则。修改时编辑源文件，避免编辑器替换链接。
 - 不把项目内的同名复制目录当作共享源。需要新增或修改共享技能时，优先操作规范源并检查 junction 目标。

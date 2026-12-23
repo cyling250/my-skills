@@ -24,7 +24,7 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
 |---|---|---|
 | Node.js | `D:\Nodejs\node` | node/npm 已在 PATH |
 | JDK 8（默认） | `D:\JAVA\jdk8` | java 已在 PATH |
-| JDK 21 | 开发：`D:\JAVA\jdk21`（Temurin 21.0.12）；系统注册：**C 机** `C:\Program Files\Java\jdk-21`（Oracle 21.0.9，2026-12-23 为 Abaqus 2026 安装，注册表 `JavaSoft\JDK\21.0.9`；**E 机**未装） | 开发临时切换：`JAVA_HOME="D:\JAVA\jdk21" PATH="/d/JAVA/jdk21/bin:$PATH" <命令>`，不改全局配置；全局默认 `java`/`JAVA_HOME` 始终 jdk8，Oracle 版仅注册表可见，未进 PATH |
+| JDK 21 | 开发：`D:\JAVA\jdk21`（Temurin 21.0.12）；系统注册：**C 机** `D:\JAVA\jdk21-oracle`（Oracle 21.0.9，2026-12-23 为 Abaqus 2026 安装，注册表 `JavaSoft\JDK\21.0.9` 指向该目录；**E 机**未装） | 开发临时切换：`JAVA_HOME="D:\JAVA\jdk21" PATH="/d/JAVA/jdk21/bin:$PATH" <命令>`，不改全局配置；全局默认 `java`/`JAVA_HOME` 始终 jdk8，Oracle 版仅注册表可见，未进 PATH |
 | Maven 3.9.16 | `D:\Maven\apache-maven` | mvn 已加入用户 PATH；本地仓库不用 `~/.m2`，由全局 `conf/settings.xml` 配置——**C 机**：`D:\maven\repository`，未配镜像/代理，Maven Central（国外）下载加 `HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 mvn …` 前缀；**E 机**：`E:\maven-repository`，已配阿里云 central 镜像（maven.aliyun.com），国内直连即可，仅镜像未收录的仓库才按国外走代理 |
 | uv（Python） | `D:\uv\uv.exe` | uv/uvx 在 PATH；要 Python 优先 `uv run`，不找全局 python |
 | ZCode 官方预装工具 | 仅在 ZCode 会话中使用相应预装工具；Codex CLI 等其他客户端检查自身可用的工具与路径，不假定可访问 ZCode 专属目录。 | 仅在当前会话实际提供时调用。
