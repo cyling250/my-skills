@@ -55,7 +55,7 @@ JSON 顶层写 `tower`（`<模块>-<塔型>` 命名）、`unit: "m"`、`coordina
 
 ```bash
 PY=<项目根>/.venv/Scripts/python.exe
-S=~/.zcode/skills/tower-reverse-modeling/scripts
+S=<本技能目录>/scripts          # 即本 SKILL.md 所在目录下的 scripts/
 SLD=<单线图源版.pdf>    # 矢量+可搜索，建模依据
 BOOK=<扫描版分册.pdf>   # 只目视禁 OCR，元数据来源
 

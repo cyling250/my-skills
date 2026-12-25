@@ -27,7 +27,7 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
 | JDK 21 | `D:\JAVA\jdk21` | 临时切换：`JAVA_HOME="D:\JAVA\jdk21" PATH="/d/JAVA/jdk21/bin:$PATH" <命令>`，不改全局配置 |
 | Maven 3.9.16 | `D:\Maven\apache-maven` | mvn 已加入用户 PATH；本地仓库不用 `~/.m2`，由全局 `conf/settings.xml` 配置——**C 机**：`D:\maven\repository`，未配镜像/代理，Maven Central（国外）下载加 `HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 mvn …` 前缀；**E 机**：`E:\maven-repository`，已配阿里云 central 镜像（maven.aliyun.com），国内直连即可，仅镜像未收录的仓库才按国外走代理 |
 | uv（Python） | `D:\uv\uv.exe` | uv/uvx 在 PATH；要 Python 优先 `uv run`，不找全局 python |
-| ZCode 官方预装工具 | 仅在 ZCode 会话中使用相应预装工具；Codex CLI 等其他客户端检查自身可用的工具与路径，不假定可访问 ZCode 专属目录。 | 仅在当前会话实际提供时调用。
+| 会话预装工具 | 只使用当前会话实际提供的工具与路径，不假定任何环境专属目录可访问。 | 仅在当前会话实际提供时调用。
 | MSVC | `D:\Microsoft Visual Studio\18\Community` | 编译前先执行 `VC\Auxiliary\Build\vcvars64.bat` |
 | CMake | `D:\CMake\bin` | 已在 PATH |
 | Rust（rustup，stable-x86_64-pc-windows-msvc） | **C 机**：`D:\Rust\cargo`（CARGO_HOME）、`D:\Rust\rustup`（RUSTUP_HOME）；**E 机**：未登记，按 `where cargo` 实测 | **C 机**已设用户级环境变量 `CARGO_HOME`/`RUSTUP_HOME`，PATH 含 `D:\Rust\cargo\bin`，不在 `%USERPROFILE%\.cargo`；链接器用 MSVC，编译前同样先执行 `vcvars64.bat`；crates.io（国外）下载加代理前缀 |
@@ -43,34 +43,34 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
   ```
 
 - **两行及以上的操作**一律写成 Python 临时脚本 `temp_scripts/script_YYYYMMDD_HHmmss.py`（头部注明创建时间/用途/依赖，含 try/except 打印错误保留现场），禁止把多行逻辑塞进单行命令、也禁止终端逐行凑。
-- 只用**项目根的 `.venv`**，禁系统全局 Python（官方文档技能按技能要求使用预装 `zcode-python` 的除外）；执行用解释器**绝对路径**：`<项目根>/.venv/Scripts/python.exe <项目根>/temp_scripts/script_xxx.py`；装依赖用 `.venv` 的 pip（`"<项目根>/.venv/Scripts/python.exe" -m pip install <包>`），仅当 pip 不可用才兜底 `uv pip install --python "<项目根>/.venv/Scripts/python.exe" <包>`。
+- 只用**项目根的 `.venv`**，禁系统全局 Python（技能明确要求使用环境预装解释器的除外）；执行用解释器**绝对路径**：`<项目根>/.venv/Scripts/python.exe <项目根>/temp_scripts/script_xxx.py`；装依赖用 `.venv` 的 pip（`"<项目根>/.venv/Scripts/python.exe" -m pip install <包>`），仅当 pip 不可用才兜底 `uv pip install --python "<项目根>/.venv/Scripts/python.exe" <包>`。
 - `temp_scripts/` 是临时工作区，不是长期存档：任务收尾时清点分流——可复用的脚本沉淀进 `scripts/`（带 docstring 与 `--help`），只服务本次任务的纯中间脚本和 `out/` 中间产物直接删除，不长期保留；`temp_scripts/` 与 `out/` 进 `.gitignore`。
 - 红线：脚本不硬编码密钥/密码；不含 rm -rf、批量删除/覆盖用户数据等破坏性操作。
 
-### Office 操作规范（官方预装优先，2026-11-20 用户裁定）
+### Office 操作规范（2026-11-20 用户裁定）
 
-ZCode 会话中若实际提供官方预装工具（如 zcode-python、zcode-soffice、pandoc、pdftoppm、qpdf），优先使用；这些工具路径只对 ZCode 会话成立。Codex CLI 等其他客户端应检查本机已安装工具与当前 PATH，不假定存在 ZCode 启动器。不得擅自安装系统级 LibreOffice 或下载第三方便携版。
+若当前会话实际提供文档处理工具（pandoc、pdftoppm、qpdf、文档转换器等），优先使用；路径以当前环境实测为准，不假定存在任何环境专属启动器。不得擅自安装系统级 LibreOffice 或下载第三方便携版。
 
 **Word（docx）按稿件类型分两条路（`academic-word` 仅在学术稿件时加载）：**
 
 1. **学术论文 / 学位论文 / 期刊投稿**：走 `academic-word` 技能，不换路线。
    - 写作排版：底版套用 + Node 直写 OOXML（技能 §2.1 已验证，不用 python-docx 重写版式）。
-   - 批量公式：官方预装 `pandoc` 转 OMML（技能 §2.2）。
-   - 验收：若本机已安装 Microsoft Word，则可用 Word COM（pywin32 驱动本机 MS Word）打开无修复提示、数域/表/公式、`Fields.Update()` 后逐域核对；PDF 用 pywin32 驱动 Word 的 `ExportAsFixedFormat` 出（Word 分页是学术稿的权威口径），再用官方预装 `pdftotext -layout` / `pdftoppm` 查版面。LO 只用于日常预览/批量转换，**不得替代**最终验收。
+   - 批量公式：环境预装 `pandoc` 转 OMML（技能 §2.2）。
+   - 验收：若本机已安装 Microsoft Word，则可用 Word COM（pywin32 驱动本机 MS Word）打开无修复提示、数域/表/公式、`Fields.Update()` 后逐域核对；PDF 用 pywin32 驱动 Word 的 `ExportAsFixedFormat` 出（Word 分页是学术稿的权威口径），再用环境预装 `pdftotext -layout` / `pdftoppm` 查版面。LO 只用于日常预览/批量转换，**不得替代**最终验收。
 2. **一般 Word 文档（非学术）**：若当前客户端提供 documents:docx 技能则使用；否则使用该客户端实际可用的 Word 文档工具。
    - 创建/编辑：按技能路由（`python-docx` 或 docx-js）；复杂版式仍由技能处理。
-   - `.doc` → `.docx`、`.docx` → PDF：仅在 ZCode 会话中使用 zcode-soffice，并通过其统一启动器调用；其他客户端按实际可用的文档转换工具处理。
-   - `.docx` → 图片：先转 PDF，再用 `pdftoppm`（官方预装）或 `pymupdf` 渲染。
+   - `.doc` → `.docx`、`.docx` → PDF：用当前环境实际可用的文档转换工具处理。
+   - `.docx` → 图片：先转 PDF，再用 `pdftoppm`（环境预装）或 `pymupdf` 渲染。
    - 需要保留 Word 域/目录/分页的正式交付，仍用 Word COM 导 PDF。
 
-**统一启动器**：官方文档技能自带的 `scripts/zcode_libreoffice.py` 必须先 `check`；转换用 `run --timeout 120 -- --convert-to pdf --outdir <输出目录> <输入文件>`；xlsx 重算用 `recalc --timeout 120 <工作簿.xlsx>`。不要直接跑 `soffice`。
+**统一启动器**：若当前环境提供 LibreOffice 统一启动器（例如文档技能自带的 `scripts/zcode_libreoffice.py`），必须先 `check`；转换用 `run --timeout 120 -- --convert-to pdf --outdir <输出目录> <输入文件>`；xlsx 重算用 `recalc --timeout 120 <工作簿.xlsx>`。不要直接跑 `soffice`。
 
-**其他 Office**：xlsx 按官方 `spreadsheets` 技能（openpyxl/pandas），pptx 按官方 `presentations` 技能（python-pptx/pptxgenjs），pdf 用 pymupdf；公式重算/Office 转 PDF 走 `zcode_libreoffice.py`。依赖按技能要求安装；自写项目脚本仍优先项目 `.venv`，不得装系统 Python。
+**其他 Office**：xlsx 用 openpyxl/pandas，pptx 用 python-pptx/pptxgenjs，pdf 用 pymupdf（环境提供对应技能时优先按其规范）；公式重算/Office 转 PDF 走统一启动器。依赖按技能要求安装；自写项目脚本仍优先项目 `.venv`，不得装系统 Python。
 
-**红线**：① 不直接调用 `soffice`/`libreoffice` 命令，只走 `zcode_libreoffice.py`；② 不装系统级 LibreOffice、7-Zip/WinRAR 等工具；③ 生成后的 Word/Excel/PPT/图片严禁调用子代理视觉审阅，直接交用户审查。
+**红线**：① 不直接调用 `soffice`/`libreoffice` 命令，只走统一启动器；② 不装系统级 LibreOffice、7-Zip/WinRAR 等工具；③ 生成后的 Word/Excel/PPT/图片严禁调用子代理视觉审阅，直接交用户审查。
 
 ### 下载与逆向纪律（所有 Agent 通用，2026-11-18 用户指令）
 
-- **禁止下载工具类软件**：Agent（主代理与子代理同等执行）不许下载、不许安装工具软件——ZIP 解压工具（7-Zip、WinRAR 等）、系统级 LibreOffice 安装包都在禁列；ZCode 会话中已提供的预装副本（zcode-soffice 等）例外，见上方 Office 操作规范；取证优先走网页、在线文档、代码仓库在线浏览。
+- **禁止下载工具类软件**：Agent（主代理与子代理同等执行）不许下载、不许安装工具软件——ZIP 解压工具（7-Zip、WinRAR 等）、系统级 LibreOffice 安装包都在禁列；当前环境已提供的预装工具例外，见上方 Office 操作规范；取证优先走网页、在线文档、代码仓库在线浏览。
 - **ZIP 允许下载**：源码包、数据包等 ZIP 确需下载可以下载，但解压一律用 Python（zipfile 等），禁止安装或调用任何第三方解压工具。
 - **要逆向就装本体**：确需研究第三方软件时，下载其**官方安装包直接安装**，安装后就地检查所需内容（安装目录/注册表/接口行为），检查完**立即卸载并删除下载物**，不留残留；安装包若需解包检查，同样用 Python 解压，不经第三方解压工具。

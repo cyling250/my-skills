@@ -10,7 +10,7 @@ description: 学术 Word 写作与排版技能。当用户要求撰写、生成�
 ## 0. 工作流程（强制顺序）
 
 1. **触发**：发现用户要写/生成/排版/修改 Word（docx）→ 立即加载本技能（用户不必点名技能名）。
-2. **锁定底版**：用户已指定 → 采用；未指定或含糊 → AskUserQuestion，**选项只列 §3 已登记底版**，不提供"自定义/其他模板"选项（用户说"随便"时选最匹配的并说明理由）。
+2. **锁定底版**：用户已指定 → 采用；未指定或含糊 → 向用户提问确认，**选项只列 §3 已登记底版**，不提供"自定义/其他模板"选项（用户说"随便"时选最匹配的并说明理由）。
 3. **写内容模块**（契约：`export const doc = { title?, body, media? }`；参考实现 `scripts/sample-hust-doc.mjs` / `scripts/sample-elsevier-doc.mjs` / `scripts/sample-gongwen-doc.mjs`）：
    - `body`：`<w:p>`/`<w:tbl>` XML 串，**不得含 w:sectPr**（页面设置由底版提供）；
    - 构件从 `scripts/word-parts.mjs` + 对应 `scripts/hust-builders.mjs` / `scripts/elsevier-builders.mjs` 导入，**样式一律写规范 styleId**（Heading1/Heading2/Heading3/Heading4/Caption/Title/Subtitle/Figure/TableContent/Table3Line/TableGrid/Normal/Bibliography——管线按样式名解析成底版实际 id，Word 改名不影响）；
@@ -126,7 +126,7 @@ Node 直写 XML（`D:\Nodejs\node`）+ PowerShell COM/zip + pandoc + pdftotext�
 
 ### 3.5 模板确认话术
 
-用户未指定底版时，AskUserQuestion 问题形如"这次写作使用哪个底版？"，选项仅列 §3 已登记四项；**不提供自定义选项**；用户回答"随便/你定"时选最匹配的并说明理由。
+用户未指定底版时，向用户提问"这次写作使用哪个底版？"，选项仅列 §3 已登记四项；**不提供自定义选项**；用户回答"随便/你定"时选最匹配的并说明理由。
 
 ## 4. 底版维护红线
 
