@@ -52,7 +52,9 @@
   | 工具 | 位置 |
   |---|---|
   | Node.js | `D:\Nodejs` |
-  | JDK 8（默认）/ JDK 21 | `D:\JAVA\jdk8` / `D:\JAVA\jdk21` |
+  | JDK 8（默认） | `D:\JAVA\jdk8` |
+  | JDK 21（开发，Temurin） | `D:\JAVA\jdk21` |
+  | JDK 21.0.9（Oracle，Abaqus 用） | `D:\JAVA\jdk21-oracle` |
   | Maven | `D:\Maven\apache-maven` |
   | uv | `D:\uv\uv.exe` |
   | MSVC | `D:\Microsoft Visual Studio\18\Community`（编译前先跑 `vcvars64.bat`） |
@@ -61,6 +63,7 @@
   | TeX Live 2026 | `D:\texlive\2026\bin\windows` |
   | .NET SDK | `D:\dotnet` |
 
+- **Abaqus 2026 只认 Oracle JDK**（SIMULIA 查注册表 `JavaSoft\JDK`），其 Oracle JDK 21.0.9 装在 `D:\JAVA\jdk21-oracle`，未进 PATH；开发统一用 Temurin 的 `D:\JAVA\jdk21`；全局默认 `java` 与 `JAVA_HOME` 始终是 jdk8，不改。
 - **双机判据**：存在 `D:\dotnet` 为 C 机；存在 `E:\ZcodeFiles` 为 E 机。上表按所在机器取用，未登记的行用 `where <命令>` 实测。
 - 先对照上表再 `where` 实测；两头都没查过，不许断言"未安装"。实测与本文冲突时以实测为准，并提醒用户更新本节。
 
