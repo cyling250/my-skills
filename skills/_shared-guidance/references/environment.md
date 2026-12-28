@@ -22,17 +22,19 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
 
 | 工具 | 路径 | 用法要点 |
 |---|---|---|
-| Node.js | `D:\Nodejs\node` | node/npm 已在 PATH |
+| Node.js | `D:\Nodejs\node` | node/npm 已在 PATH；npm 全局包 `D:\npm-global`、缓存 `D:\npm-cache`（用户级 `.npmrc`，2026-12-28 迁移；E 盘旧目录与 `NPM_CONFIG_PREFIX/CACHE/DEVDIR` 变量已清除） |
 | JDK 8（默认） | `D:\JAVA\jdk8` | java 已在 PATH |
 | JDK 21 | 开发：`D:\JAVA\jdk21`（Temurin 21.0.12）；系统注册：`D:\JAVA\jdk21-oracle`（Oracle 21.0.9，2026-12-22 随 Abaqus 2026 安装，注册表 `JavaSoft\JDK\21.0.9` 指向该目录；两机均已装，E 机于 2026-12-25 实测确认） | 开发临时切换：`JAVA_HOME="D:\JAVA\jdk21" PATH="/d/JAVA/jdk21/bin:$PATH" <命令>`，不改全局配置；全局默认 `java`/`JAVA_HOME` 应为 jdk8，Oracle 版只应通过注册表被 Abaqus 取用。E 机的 PATH 抢占问题见下表后的说明 |
-| Maven 3.9.16 | `D:\Maven\apache-maven` | mvn 已加入用户 PATH；本地仓库不用 `~/.m2`，由全局 `conf/settings.xml` 配置——**C 机**：`D:\maven\repository`，未配镜像/代理，Maven Central（国外）下载加 `HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 mvn …` 前缀；**E 机**：`E:\maven-repository`，已配阿里云 central 镜像（maven.aliyun.com），国内直连即可，仅镜像未收录的仓库才按国外走代理 |
-| uv（Python） | `D:\uv\uv.exe` | uv/uvx 在 PATH；要 Python 优先 `uv run`，不找全局 python |
+| Maven 3.9.16 | `D:\Maven\apache-maven` | mvn 已加入用户 PATH；本地仓库不用 `~/.m2`，由全局 `conf/settings.xml` 配置：统一 `D:\maven\repository`＋阿里云 central 镜像（maven.aliyun.com/repository/public），国内直连即可，仅镜像未收录的仓库才按国外走代理（E 机 2026-12-28 迁移完成；C 机镜像待该机同步） |
+| uv（Python） | `D:\uv\uv.exe` | uv/uvx 在 PATH；要 Python 优先 `uv run`，不找全局 python。受管解释器在 `D:\uv\python`（用户级 `UV_PYTHON_INSTALL_DIR`，2026-12-28 迁移；版本别名目录为 junction），缓存在 `D:\uv\cache`（`UV_CACHE_DIR`） |
 | 会话预装工具 | 只使用当前会话实际提供的工具与路径，不假定任何环境专属目录可访问。 | 仅在当前会话实际提供时调用。
 | MSVC | `D:\Microsoft Visual Studio\18\Community` | 编译前先执行 `VC\Auxiliary\Build\vcvars64.bat` |
 | CMake | `D:\CMake\bin` | 已在 PATH |
 | Rust（rustup，stable-x86_64-pc-windows-msvc，1.100.1） | `D:\Rust\cargo`（CARGO_HOME）、`D:\Rust\rustup`（RUSTUP_HOME），两机一致（E 机 2026-12-28 从默认位置迁移完成） | 用户级环境变量 `CARGO_HOME`/`RUSTUP_HOME` 已设，PATH 含 `D:\Rust\cargo\bin`，不含 `%USERPROFILE%\.cargo`。链接器都用 MSVC，编译前先执行 `vcvars64.bat`；crates.io（国外）下载加代理前缀 |
 | TeX Live 2026 | `D:\texlive\2026\bin\windows` | pdflatex/xelatex |
 | .NET SDK | `D:\dotnet`，两机一致（E 机 2026-12-28 装 SDK 10.0.405 LTS；C 机 10.0.403，小版本差随补丁滚动） | SDK 加入用户 PATH；E 机机器级 PATH 尚残留 `C:\Program Files\dotnet\`（旧运行时宿主），待开启 sudo 后清理，清理前裸 `dotnet` 会解析到该宿主，验证 SDK 用 `D:\dotnet\dotnet.exe`。NuGet 恢复（nuget.org，国外）加代理前缀；遥测用 `DOTNET_CLI_TELEMETRY_OPTOUT=1` 关闭（用户级） |
+
+**2026-12-28 多机统一动作（E 机已执行）**：Rust 迁 `D:\Rust`（用户级 `CARGO_HOME`/`RUSTUP_HOME`）；.NET SDK 10.0.405 装 `D:\dotnet`；Maven 本地仓库迁 `D:\maven\repository`；npm 全局包/缓存迁 `D:\npm-global`/`D:\npm-cache` 并删除指向 E 盘的 `NPM_CONFIG_PREFIX/CACHE/DEVDIR` 用户级变量；uv 受管解释器迁 `D:\uv\python`（`UV_PYTHON_INSTALL_DIR`）、缓存 `D:\uv\cache`（`UV_CACHE_DIR`）。C 机同步清单：Maven settings.xml 加阿里云镜像；npm/uv 按同规格设置目录与变量。
 
 **Java 的 PATH 顺序（2026-12-25 E 机处理完毕）**：Oracle 安装时把 `C:\Program Files\Common Files\Oracle\Java\javapath` 写进**机器级** PATH，而 jdk8 的 `D:\JAVA\jdk8\bin` 在用户 PATH 里；Windows 进程的 PATH 是机器级在前、用户级在后，于是全局 `java` 一度变成 21.0.9。当日已把 `D:\JAVA\jdk8\bin` 提到机器级 PATH 第 3 位（javapath 之前，javapath 保留不删），实测 `java`/`javac` 为 1.8.0_502（Temurin），`mvn -v` 的 runtime 为 `D:\JAVA\jdk8\jre`。改前 PATH 备份在工作区 `temp_scripts/path_backup_machine_20261225_121911.txt`。Abaqus 不受影响——它按注册表 `JavaSoft\JDK\21.0.9` 取 Java，不看 PATH 顺序，`D:\SIMULIA` 下也没有自带 JRE。
 
