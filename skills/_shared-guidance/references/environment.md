@@ -18,7 +18,7 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
 
 先对照下表，再 `where <命令>` 实测；两头都没查过，不许断言"未安装"。实测结果与本文冲突时以实测为准，并提醒用户更新本节。
 
-**双机共用说明**：本文件由两台机器同步共用——**C 机**（用户目录 `C:\Users\35160`，判据：存在 `D:\dotnet`）；**E 机**（`E:\ZcodeFiles\.zcode`，判据：存在 `E:\ZcodeFiles`）。下表标注"C 机/E 机"的行按所在机器取用，其余行两机一致。
+**多机统一（2026-12-28 用户裁定）**：两机环境统一为同一规格——D 盘只放软件，工具链与环境变量按 AGENTS.md §4 表配置，不按机器区分，原"双机判据"（`D:\dotnet`／`E:\ZcodeFiles`）废除。下表历史"C 机/E 机"标注仅存档；发现分叉默认按统一规格修改环境。实测手段不变：先对照表再 `where <命令>`。
 
 | 工具 | 路径 | 用法要点 |
 |---|---|---|
@@ -30,9 +30,9 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
 | 会话预装工具 | 只使用当前会话实际提供的工具与路径，不假定任何环境专属目录可访问。 | 仅在当前会话实际提供时调用。
 | MSVC | `D:\Microsoft Visual Studio\18\Community` | 编译前先执行 `VC\Auxiliary\Build\vcvars64.bat` |
 | CMake | `D:\CMake\bin` | 已在 PATH |
-| Rust（rustup，stable-x86_64-pc-windows-msvc） | **C 机**：`D:\Rust\cargo`（CARGO_HOME）、`D:\Rust\rustup`（RUSTUP_HOME）；**E 机**（2026-12-25 实测）：默认位置 `C:\Users\35160\.cargo`，未设 `CARGO_HOME`/`RUSTUP_HOME`，实测 cargo/rustc 1.100.1 | **C 机**已设用户级环境变量 `CARGO_HOME`/`RUSTUP_HOME`，PATH 含 `D:\Rust\cargo\bin`，不在 `%USERPROFILE%\.cargo`；E 机走默认位置，PATH 含 `C:\Users\35160\.cargo\bin`。两机链接器都用 MSVC，编译前同样先执行 `vcvars64.bat`；crates.io（国外）下载加代理前缀 |
+| Rust（rustup，stable-x86_64-pc-windows-msvc，1.100.1） | `D:\Rust\cargo`（CARGO_HOME）、`D:\Rust\rustup`（RUSTUP_HOME），两机一致（E 机 2026-12-28 从默认位置迁移完成） | 用户级环境变量 `CARGO_HOME`/`RUSTUP_HOME` 已设，PATH 含 `D:\Rust\cargo\bin`，不含 `%USERPROFILE%\.cargo`。链接器都用 MSVC，编译前先执行 `vcvars64.bat`；crates.io（国外）下载加代理前缀 |
 | TeX Live 2026 | `D:\texlive\2026\bin\windows` | pdflatex/xelatex |
-| .NET | **C 机**：SDK 10.0.403（LTS）装于 `D:\dotnet`，已加入用户 PATH；**E 机**：仅运行时 `C:\Program Files\dotnet`（未装 SDK，`D:\dotnet` 不存在），需编译任务先向用户确认再装 | `dotnet new sln` 默认生成 slnx 格式（C 机）；NuGet 恢复（nuget.org，国外）加代理前缀；遥测已用 `DOTNET_CLI_TELEMETRY_OPTOUT=1` 关闭（C 机） |
+| .NET SDK | `D:\dotnet`，两机一致（E 机 2026-12-28 装 SDK 10.0.405 LTS；C 机 10.0.403，小版本差随补丁滚动） | SDK 加入用户 PATH；E 机机器级 PATH 尚残留 `C:\Program Files\dotnet\`（旧运行时宿主），待开启 sudo 后清理，清理前裸 `dotnet` 会解析到该宿主，验证 SDK 用 `D:\dotnet\dotnet.exe`。NuGet 恢复（nuget.org，国外）加代理前缀；遥测用 `DOTNET_CLI_TELEMETRY_OPTOUT=1` 关闭（用户级） |
 
 **Java 的 PATH 顺序（2026-12-25 E 机处理完毕）**：Oracle 安装时把 `C:\Program Files\Common Files\Oracle\Java\javapath` 写进**机器级** PATH，而 jdk8 的 `D:\JAVA\jdk8\bin` 在用户 PATH 里；Windows 进程的 PATH 是机器级在前、用户级在后，于是全局 `java` 一度变成 21.0.9。当日已把 `D:\JAVA\jdk8\bin` 提到机器级 PATH 第 3 位（javapath 之前，javapath 保留不删），实测 `java`/`javac` 为 1.8.0_502（Temurin），`mvn -v` 的 runtime 为 `D:\JAVA\jdk8\jre`。改前 PATH 备份在工作区 `temp_scripts/path_backup_machine_20261225_121911.txt`。Abaqus 不受影响——它按注册表 `JavaSoft\JDK\21.0.9` 取 Java，不看 PATH 顺序，`D:\SIMULIA` 下也没有自带 JRE。
 
@@ -46,7 +46,7 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
 
 - **两行及以上的操作**一律写成 Python 临时脚本 `temp_scripts/script_YYYYMMDD_HHmmss.py`（头部注明创建时间/用途/依赖，含 try/except 打印错误保留现场），禁止把多行逻辑塞进单行命令、也禁止终端逐行凑。
 - 只用**项目根的 `.venv`**，禁系统全局 Python（技能明确要求使用环境预装解释器的除外）；执行用解释器**绝对路径**：`<项目根>/.venv/Scripts/python.exe <项目根>/temp_scripts/script_xxx.py`；装依赖用 `.venv` 的 pip（`"<项目根>/.venv/Scripts/python.exe" -m pip install <包>`），仅当 pip 不可用才兜底 `uv pip install --python "<项目根>/.venv/Scripts/python.exe" <包>`。
-- `temp_scripts/` 是临时工作区，不是长期存档：任务收尾时清点分流——可复用的脚本沉淀进 `scripts/`（带 docstring 与 `--help`），只服务本次任务的纯中间脚本和 `out/` 中间产物直接删除，不长期保留；`temp_scripts/` 与 `out/` 进 `.gitignore`。
+- `temp_scripts/` 是临时工作区，不是长期存档：任务收尾时清点分流——可复用的脚本沉淀进 `scripts/`（带 docstring 与 `--help`），只服务本次任务的纯中间脚本和 `temp_scripts/out/` 中间产物直接删除，不长期保留；`temp_scripts/`（含 `out/`）进 `.gitignore`。
 - 红线：脚本不硬编码密钥/密码；不含 rm -rf、批量删除/覆盖用户数据等破坏性操作。
 
 ### Office 操作规范（2026-11-20 用户裁定）

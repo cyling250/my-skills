@@ -20,8 +20,6 @@
 | Windows、网络、脚本、Office | `skills/_shared-guidance/references/environment.md` |
 | 交接文档 | `skills/_shared-guidance/references/handover.md` |
 | 用户说【批注式汇报】 | `skills/_shared-guidance/references/annotation.md` |
-| 学术检索 | `skills/_shared-guidance/references/literature.md` |
-| 审稿、评审、审查意见 | `skills/_shared-guidance/references/review.md` |
 
 - 技能的 `SKILL.md` 只在任务真正适用时读取，细节优先留在该技能的 `references/` 里。
 - 同一会话内同一文件只读一次；文件变更或上下文丢失后再读。
@@ -43,10 +41,9 @@
   - 代理端口不通只测一次即停，请用户开启代理。
   - 国内直连失败，同一命令加代理前缀重试一次；仍失败即停并报告。
   - 外站不绕道：代理不可用时不得改直连、不得自行换源换镜像，要换路先问用户。
-- **命令**：单行命令直接执行；两行及以上的逻辑写成 Python 临时脚本，不把多行逻辑塞进单行命令，也不在终端逐行凑。
-- **Python**：优先项目根的 `.venv`，用解释器绝对路径调用；不装系统级 Python。`temp_scripts/` 是临时工作区，收尾时把可复用脚本沉淀到 `scripts/`，纯中间产物删除。
+- **命令**：单行命令直接执行；两行及以上的逻辑写成 Python 临时脚本，放项目的 `temp_scripts/`，用项目 `.venv` 解释器执行，中间产物放 `temp_scripts/out/`，不在终端逐行凑。
+- **Python**：优先项目根的 `.venv`，用解释器绝对路径调用；不装系统级 Python。收尾时把可复用脚本沉淀到 `scripts/`，纯中间产物删除。
 - **不下载安装工具类软件**（解压工具、系统级 LibreOffice 等）。ZIP 用 Python 的 `zipfile` 解压。确需研究第三方软件时，装官方安装包、就地检查、检查完立即卸载并删除下载物。
-- **Office**：学术论文、学位论文、期刊投稿走 `academic-word` 技能，不换路线；一般 Word 文档用当前环境可用的文档工具。不擅自安装系统级 LibreOffice 或第三方便携版。生成的 Word/Excel/PPT/图片直接交用户审查，不调用子代理做视觉审阅。
 - **工具链**（实际路径、切换方式与镜像配置见 environment.md）：
 
   | 工具 | 位置 |
@@ -64,8 +61,8 @@
   | .NET SDK | `D:\dotnet` |
 
 - **Abaqus 2026 只认 Oracle JDK**（SIMULIA 查注册表 `JavaSoft\JDK`），其 Oracle JDK 21.0.9 装在 `D:\JAVA\jdk21-oracle`，未进 PATH；开发统一用 Temurin 的 `D:\JAVA\jdk21`；全局默认 `java` 与 `JAVA_HOME` 始终是 jdk8，不改。
-- **双机判据**：存在 `D:\dotnet` 为 C 机；存在 `E:\ZcodeFiles` 为 E 机。上表按所在机器取用，未登记的行用 `where <命令>` 实测。
-- 先对照上表再 `where` 实测；两头都没查过，不许断言"未安装"。实测与本文冲突时以实测为准，并提醒用户更新本节。
+- **多机统一**：所有电脑 D 盘只放软件，工具链与环境变量按上表统一配置，两机环境必须一致、不按机器区分。实测发现与上表分叉时，默认按上表修改环境。
+- 先对照上表再 `where` 实测；两头都没查过，不许断言"未安装"。确实改不动（无权限、装不上）才报告用户。
 
 ## 5. 后台与长任务
 
