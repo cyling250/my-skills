@@ -43,6 +43,7 @@
   - 外站不绕道：代理不可用时不得改直连、不得自行换源换镜像，要换路先问用户。
 - **命令**：单行命令直接执行；两行及以上的逻辑写成 Python 临时脚本，放项目的 `temp_scripts/`，用项目 `.venv` 解释器执行，中间产物放 `temp_scripts/out/`，不在终端逐行凑。
 - **Python**：优先项目根的 `.venv`，用解释器绝对路径调用；不装系统级 Python。收尾时把可复用脚本沉淀到 `scripts/`，纯中间产物删除。
+- **PowerShell 5.1 退出码**：DSH 的 `pwsh` 在此机由 Windows PowerShell 5.1 执行。调用 Python 等原生程序时不要写 `2>&1`（stderr 会被变成错误记录，程序退出码为 0 也可能显示 `[exit code: 1]`）；必须过滤输出时用 `; exit $LASTEXITCODE` 显式回传原生退出码。命令也不要落在失败的查询 cmdlet 上（如不存在路径的 `Get-ChildItem`）。详见 environment.md。
 - **不下载安装工具类软件**（解压工具、系统级 LibreOffice 等）。ZIP 用 Python 的 `zipfile` 解压。确需研究第三方软件时，装官方安装包、就地检查、检查完立即卸载并删除下载物。
 - **工具链**（实际路径、切换方式与镜像配置见 environment.md）：
 

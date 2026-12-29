@@ -51,6 +51,17 @@ HTTPS_PROXY=http://127.0.0.1:17890 HTTP_PROXY=http://127.0.0.1:17890 <命令>   
 - `temp_scripts/` 是临时工作区，不是长期存档：任务收尾时清点分流——可复用的脚本沉淀进 `scripts/`（带 docstring 与 `--help`），只服务本次任务的纯中间脚本和 `temp_scripts/out/` 中间产物直接删除，不长期保留；`temp_scripts/`（含 `out/`）进 `.gitignore`。
 - 红线：脚本不硬编码密钥/密码；不含 rm -rf、批量删除/覆盖用户数据等破坏性操作。
 
+### PowerShell 5.1 的退出码（DSH `pwsh` 工具，2026-12-29 实测）
+
+本机 DSH 的 `pwsh` 工具实际解析到 `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`（5.1），不是 PowerShell 7。它的 `-Command` 退出码有两点容易误判：
+
+- **不要给原生命令加 `2>&1`**。Python/OpenSees/git 等写 stderr 时，PowerShell 5.1 会把重定向后的每一行 stderr 转成 `NativeCommandError`；即使程序本身退出码是 0（如 OpenSeesPy 的 `WARNING`），整个 pwsh 调用也会以 1 结束，DSH 显示 `[exit code: 1]`。DSH 本身会分开捕获 stdout/stderr 并显示 `[stderr]`，不需要在命令里合并。去掉 `2>&1` 后，原生程序退出 0 时 pwsh 退出 0；退出非 0 时 PowerShell 5.1 的 `-Command` 通常只给 1，不保留具体码——要拿到具体码，同样在命令末尾加 `; exit $LASTEXITCODE`。
+  - 对：`& 'E:\project\.venv\Scripts\python.exe' 'E:\project\temp_scripts\probe.py'`
+  - 错：`& '...\python.exe' '...\probe.py' 2>&1`；`... 2>&1 | Select-String ...`
+  - 确实需要过滤输出时，在同一命令末尾显式回传原生退出码：`& '...\python.exe' '...\probe.py' 2>&1 | Select-String -NotMatch 'WARNING'; exit $LASTEXITCODE`。这会用原生程序的退出码覆盖末尾 cmdlet 的状态，只适用于“原生程序成功即视为成功”的探测命令。
+- **命令不要以失败的非终止查询收尾**。`Get-ChildItem <不存在路径> -ErrorAction SilentlyContinue | Select-Object ...` 是最后一条管道且失败，即使前面已输出 `True`，PowerShell 也以 1 退出；而单独 `Test-Path <不存在路径>` 返回 `False` 但退出码是 0。检查存在性时用 `if (Test-Path ...) { ... } else { ... }`，或在末尾输出一条成功标记 / `exit 0`（仅在确实不把失败当失败时）。
+- Python 探测脚本本身也要如实反映结果：`ops.element(...)` 抛异常、`ops.analyze()` 返回负数或结果断言失败时，打印诊断后 `sys.exit(1)`；不要 `except Exception: print('FAIL'); continue` 后正常退出 0。否则去掉 `2>&1` 后 DSH 会看到 0，但物理上探测已经失败。
+
 ### Office 操作规范（2026-11-20 用户裁定）
 
 若当前会话实际提供文档处理工具（pandoc、pdftoppm、qpdf、文档转换器等），优先使用；路径以当前环境实测为准，不假定存在任何环境专属启动器。不得擅自安装系统级 LibreOffice 或下载第三方便携版。
